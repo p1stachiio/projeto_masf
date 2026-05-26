@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MASF — Dashboard IoT</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- MQTT — sem alteração -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/paho-mqtt/1.0.1/mqttws31.min.js" type="text/javascript"></script>
+</head>
+<body>
+
+    <!-- ── SIDEBAR ─────────────────────────────────── -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-ring">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                    <path d="M10 3C10 3 5 7.5 5 11.5a5 5 0 0 0 10 0C15 7.5 10 3 10 3Z"
+                          stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                    <path d="M10 15v-5M8 12l2-2 2 2"
+                          stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <span class="logo-label">MASF</span>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a class="nav-link active" href="#">
+                <svg class="nav-ico" viewBox="0 0 18 18" fill="none">
+                    <rect x="1" y="1" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
+                    <rect x="11" y="1" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
+                    <rect x="1" y="11" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
+                    <rect x="11" y="11" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
+                </svg>
+                <span>Dashboard</span>
+            </a>
+            <a class="nav-link" href="#">
+                <svg class="nav-ico" viewBox="0 0 18 18" fill="none">
+                    <path d="M2 13l3-4 3 2 3-5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                    <rect x="1" y="1" width="16" height="16" rx="2" stroke="currentColor" stroke-width="1.4"/>
+                </svg>
+                <span>Histórico</span>
+            </a>
+            <a class="nav-link" href="#">
+                <svg class="nav-ico" viewBox="0 0 18 18" fill="none">
+                    <circle cx="9" cy="9" r="7" stroke="currentColor" stroke-width="1.4"/>
+                    <path d="M9 5.5v4l2.5 1.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                </svg>
+                <span>Sensores</span>
+            </a>
+            <a class="nav-link" href="#">
+                <svg class="nav-ico" viewBox="0 0 18 18" fill="none">
+                    <circle cx="9" cy="7" r="3" stroke="currentColor" stroke-width="1.4"/>
+                    <path d="M2 17c0-3.31 3.13-6 7-6s7 2.69 7 6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                </svg>
+                <span>Equipe</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-chip">
+                <div class="user-av">UN</div>
+                <div>
+                    <div class="user-name">Unifeob</div>
+                    <div class="user-sub">MASF · 2025</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ── MAIN ────────────────────────────────────── -->
+    <div class="main">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+            <div>
+                <h1 class="page-title">Monitoramento</h1>
+                <p class="page-sub">Campus Unifeob · Tempo real</p>
+            </div>
+
+            <!-- STATUS — IDs usados pelo script.js original -->
+            <div class="status-container">
+                <div id="connection-dot" class="status-dot"></div>
+                <span id="connection-text">Conectando ao HiveMQ...</span>
+            </div>
+        </header>
+
+        <!-- CONTEÚDO -->
+        <div class="content">
+
+            <!-- HERO -->
+            <div class="hero">
+                <div class="hero-glass">
+                    <p class="hero-eyebrow">Sistema Inteligente de Monitoramento Agrícola</p>
+                    <h2 class="hero-headline">Campus Unifeob<br>São João da Boa Vista</h2>
+                </div>
+            </div>
+
+            <!-- CARDS -->
+            <div class="dashboard-grid">
+
+                <!-- TEMPERATURA -->
+                <div class="card" id="card-temp">
+                    <div class="card-header">
+                        <div class="card-title-wrap">
+                            <div class="card-dot dot-temp"></div>
+                            <span class="card-title">Temperatura do Ar</span>
+                        </div>
+                        <div class="card-badge badge-temp">DHT11</div>
+                    </div>
+
+                    <div class="card-value">
+                        <span id="val-temp">--</span>
+                        <span class="card-unit">°C</span>
+                    </div>
+
+                    <div class="card-footer">
+                        <span>Tempo Real</span>
+                        <span id="status-temp" class="status-temp-text">Estável</span>
+                    </div>
+
+                    <div class="progress-track">
+                        <div id="bar-temp" class="progress-fill fill-temp"></div>
+                    </div>
+                </div>
+
+                <!-- UMIDADE DO SOLO -->
+                <div class="card card-featured" id="card-solo">
+                    <div class="card-header">
+                        <div class="card-title-wrap">
+                            <div class="card-dot dot-solo"></div>
+                            <span class="card-title">Umidade do Solo</span>
+                        </div>
+                        <div class="card-badge badge-solo">Pino 34</div>
+                    </div>
+
+                    <div class="card-value">
+                        <span id="val-solo">--</span>
+                        <span class="card-unit">%</span>
+                    </div>
+
+                    <div class="card-footer">
+                        <span>Condição do Solo</span>
+                        <!-- ID original: script.js escreve aqui -->
+                        <span id="status-solo">Aguardando...</span>
+                    </div>
+
+                    <div class="progress-track">
+                        <div id="bar-solo" class="progress-fill fill-solo"></div>
+                    </div>
+                </div>
+
+                <!-- UMIDADE DO AR -->
+                <div class="card" id="card-umid">
+                    <div class="card-header">
+                        <div class="card-title-wrap">
+                            <div class="card-dot dot-umid"></div>
+                            <span class="card-title">Umidade do Ar</span>
+                        </div>
+                        <div class="card-badge badge-umid">DHT11</div>
+                    </div>
+
+                    <div class="card-value">
+                        <span id="val-umid">--</span>
+                        <span class="card-unit">%</span>
+                    </div>
+
+                    <div class="card-footer">
+                        <span>Ambiente</span>
+                        <span>Global</span>
+                    </div>
+
+                    <div class="progress-track">
+                        <div id="bar-umid" class="progress-fill fill-umid"></div>
+                    </div>
+                </div>
+
+            </div><!-- /dashboard-grid -->
+
+            <!-- RODAPÉ TÉCNICO -->
+            <div class="tech-bar">
+                <span class="tech-item">
+                    <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+                        <rect x="1" y="1" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.1"/>
+                        <path d="M3.5 6.5h6M3.5 4.5h6M3.5 8.5h3.5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+                    </svg>
+                    broker.hivemq.com : 8884
+                </span>
+                <span class="tech-item">
+                    <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+                        <path d="M2 6.5l2.5 2.5L11 3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    unifeob/masf/daniel/
+                </span>
+                <span class="tech-item">
+                    <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+                        <rect x="2" y="3" width="9" height="7" rx="1.5" stroke="currentColor" stroke-width="1.1"/>
+                        <path d="M5 3V2M8 3V2" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+                    </svg>
+                    ESP32 + DHT11 + Sensor Solo
+                </span>
+            </div>
+
+        </div><!-- /content -->
+    </div><!-- /main -->
+
+    <!-- script.js original — não modificado -->
+    <script src="script.js"></script>
+</body>
+</html>
